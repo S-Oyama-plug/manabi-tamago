@@ -10,6 +10,7 @@ const RULE={
  messy:5,                  // ごみがこの数になると、部屋がよごれた絵になり、成長が止まる
  leave:15,                 // ごみだらけのまま、起きている時間がこれだけたつと家出する
  clean:10,                 // ごみ1つを片づけるのに必要な問題数
+ sewa:5,                   // おふろと遊ぶ：1回の問題数（散歩は分かれ道5回で5問）
  evoQ:15,evoMin:60,        // 進化の問題：何問で、成長の時間が何分進むか
  hungry:30,                // おなかがこれより少ないと「おなかがすいた」になり、進化の問題に取り組めない
  warm:5,                   // たまごをかえすのに必要な問題数
@@ -143,8 +144,8 @@ const evoNG=()=>S.away?'家出中は、進化の問題に取り組めない。�
 async function doEvo(){const g=RULE.grow[S.k],e=evoNG();if(!g)return;if(e)return toast(e);const u=RULE.evoMin*6e4/RULE.evoQ,t=u>=6e4?`${+(u/6e4).toFixed(1)}分`:`${Math.round(u/1000)}秒`;closePan();LOG('進化の問題');let c=0;
  const r=await runQuiz({n:RULE.evoQ,kinds:ALL,title:'進化の問題',bg:'#5a4390',foot:okFoot,tip:`${RULE.evoQ}問で、成長の時間が${minT(RULE.evoMin)}進むよ`,ok:()=>{c++;S.gd+=u;return` 成長が${t}進んだ`}});
  save();draw();if(!c)return;if(ready()&&!night())return panYousu();const m=c*u/6e4;modal(`<h2>成長の時間が${minT(m)}進んだ！</h2><div class="ev">${pic(S.f,night()?6:2)}</div><div class="rw"><button class="pl" id="m2">部屋へもどる</button><button class="go" id="m1">もう${RULE.evoQ}問</button></div>`);$('m2').onclick=closeModal;$('m1').onclick=()=>{closeModal();doEvo()}}
-async function doBath(){if(S.dirt<12)return toast('まだ、よごれていないよ');LOG('おふろ');const r=await runQuiz({n:3,kinds:ALL,title:'おふろ',bg:'#2f6f9a',foot:okFoot,tip:'3問で、体がきれいになるよ',ok:()=>{S.dirt=clamp(S.dirt-34);return' 体のよごれが落ちた'}});if(r.ok>=3)S.dirt=0;save();draw();if(r.ok){act(2);say(S.dirt<5?'さっぱりした！':'もう少し洗いたいな')}}
-async function doPlay(){if(S.hun<=5)return toast('おなかがすいて、遊べないみたい');LOG('遊ぶ');const r=await runQuiz({n:3,kinds:ALL,title:'ボール遊び',bg:'#8a3d5c',foot:okFoot,tip:'1問正解すると、ボールを1回投げるよ',ok:()=>{S.mood=clamp(S.mood+8);S.ex+=1;return' ボールをキャッチした！'}});if(r.ok){S.hun=clamp(S.hun-3);S.dirt=clamp(S.dirt+4)}save();draw();if(r.ok){act(2);say('楽しかった！ また遊ぼう')}}
+async function doBath(){if(S.dirt<12)return toast('まだ、よごれていないよ');LOG('おふろ');const r=await runQuiz({n:RULE.sewa,kinds:ALL,title:'おふろ',bg:'#2f6f9a',foot:okFoot,tip:`${RULE.sewa}問で、体がきれいになるよ`,ok:()=>{S.dirt=clamp(S.dirt-Math.ceil(100/RULE.sewa));return' 体のよごれが落ちた'}});if(r.ok>=RULE.sewa)S.dirt=0;save();draw();if(r.ok){act(2);say(S.dirt<5?'さっぱりした！':'もう少し洗いたいな')}}
+async function doPlay(){if(S.hun<=5)return toast('おなかがすいて、遊べないみたい');LOG('遊ぶ');const r=await runQuiz({n:RULE.sewa,kinds:ALL,title:'ボール遊び',bg:'#8a3d5c',foot:okFoot,tip:'1問正解すると、ボールを1回投げるよ',ok:()=>{S.mood=clamp(S.mood+8);S.ex+=1;return' ボールをキャッチした！'}});if(r.ok){S.hun=clamp(S.hun-3);S.dirt=clamp(S.dirt+4)}save();draw();if(r.ok){act(2);say('楽しかった！ また遊ぼう')}}
 
 /* 散歩：分かれ道を選んで1問。5回で1周 */
 async function doWalk(){if(S.hun<=10)return toast('おなかがすいて、歩けないみたい。先にごはんをあげよう');LOG('散歩');const got=[];let ok=0,i=0,ps=shuf([...PLACE.keys()]);
