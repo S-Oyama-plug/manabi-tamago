@@ -48,4 +48,4 @@
 
 ## 使っているもの
 
-漢字の字形データは hanzi-writer-data-jp です。利用条件は `licenses` にあります。書体は Google Fonts の Zen Maru Gothic です。
+漢字の字形データは hanzi-writer-data-jp です（糸へんの一部は、点3つの形を「小」の形に直してあります）。利用条件は `licenses` にあります。書体は Google Fonts の Zen Maru Gothic です。
