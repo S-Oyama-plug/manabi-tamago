@@ -24,6 +24,7 @@ SCR={
  'zukan':('panZukan()', '#pan:not([hidden])'),
  'shop':('panShop()', '#pan:not([hidden])'),
  'shop-wall':("RT='wall';panShop()", '#pan:not([hidden])'),
+ 'shop-keshi':("RT='keshi';panShop()", '#pan:not([hidden])'),
  'set':('panSet()', '#pan:not([hidden])'),
  'dev':('openDev()', '#pan:not([hidden]),#full:not([hidden]),#modal:not([hidden])'),
  'quiz-m':("doWork('m')", '#full:not([hidden])'),
