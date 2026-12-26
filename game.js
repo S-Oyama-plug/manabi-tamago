@@ -74,7 +74,6 @@ const care=(p=S)=>p.cn?p.cs/p.cn:80;
 function nextForm(s){if(s.k===1)return s.ex>=RULE.exBaby?2:3;const{niku:a,yasai:b,okashi:c}=s.food,n=a+b+c,act=s.ex>=RULE.exChild,cr=s.cn?s.cs/s.cn:80;
  if(n>=6&&Math.min(a,b,c)/n>=.25&&act&&cr>=RULE.care)return 9;if(n&&c/n>=RULE.okashi)return 8;const meat=a===b?s.lf==='niku':a>b;return act?meat?4:5:meat?6:7}
 const ready=(p=S)=>{const g=RULE.grow[p.k];return!!g&&!S.away&&p.gd>=g.d*DAY&&p.gq>=g.q};
-const growP=()=>{const g=RULE.grow[S.k];return g?Math.min(1,(Math.min(1,S.gd/(g.d*DAY))+Math.min(1,S.gq/g.q))/2):1};
 const rec=f=>{const k=S.egg+':'+f;S.zk[k]=S.zk[k]||{n:0,d:now()};S.zk[k].n++};
 const eatT=()=>{const f=S.food,l=Object.keys(f).sort((a,b)=>f[b]-f[a]);return f[l[0]]?`${GRP[l[0]]}をよく食べた`:'おかゆで育った'};
 async function evolve(){const f=nextForm(S),old=S.f,why=S.k===1?S.ex>=RULE.exBaby?'たくさん運動した':'ゆったりすごした':`${f===9?'いろいろな物を、かたよりなく食べた':eatT()}。${S.ex>=RULE.exChild?'運動もたくさんした':'運動は少なめだった'}`;
@@ -113,11 +112,11 @@ function trend(){const l=[],f=S.food,n=f.niku+f.yasai+f.okashi,ex=S.k===1?RULE.e
  if(n>2){if(f.okashi/n>=.4)l.push('あまいもののことばかり考えちゃう');else if(f.niku>f.yasai)l.push('うでに力がついてきた');else if(f.yasai>f.niku)l.push('体が軽くて、気分がいい')}
  if(!l.length)l.push('今日は何をして遊ぶ？');return l[Math.floor(now()/HOUR)%l.length]}
 function draw(){if(!S)return;if(S.away&&!S.k){S.i=Math.max(0,S.pets.findIndex(p=>p.k));pKey=''}const h=Math.floor(hourOf(now())*12)/12,d=messy()||S.away,rk=h+'-'+d+Object.values(S.rm);if(rk!==rKey){rKey=rk;$('room').innerHTML=roomArt(h,d,S.rm)}$('shade').style.background=night()?'#0d1c3a66':'';
- $('coin').innerHTML=coinI()+yen(S.coin);const w=ready()&&!night();
- $('st').innerHTML=!S.k?`<div class="r"><h1>${EID[S.egg]?.[1]||''}のたまご</h1></div><div class="mt">${bar('あたため',100*S.warm/RULE.warm,'gr')}</div>`:`<div class="r"><h1>${nm()}</h1><span class="tag">${FORM[S.f].n}</span></div><div class="mt">${S.away?'':bar('おなか',S.hun)+bar('きげん',S.mood)+bar('清けつ',100-S.dirt)}${S.k<3?bar('成長',100*growP(),'gr'):''}</div>`;
- drawTrash();drawOthers();drawPet();const t=talk();$('say').innerHTML=t;$('say').hidden=!t;$('st').hidden=!S.egg;/* 吹き出しは、いまの絵の頭の上に出す */$('say').style.bottom=S.away?'45%':`calc(9% + ${Math.min($('pet').offsetHeight,$('stage').offsetHeight*.62)+14}px)`;
- const N=!S.k?S.pets.length>1?[['warm','あたためる','play'],['work','仕事'],['clean','そうじ'],['shop','お店']]:[['warm','たまごをあたためる','play']]:[['work','仕事'],['food','ごはん'],['walk','散歩'],['clean','そうじ'],['bath','おふろ'],['play','遊ぶ'],['shop','お店'],['yousu','ようす']],off=k=>S.away?!['work','clean'].includes(k):night()&&['food','walk','bath','play'].includes(k)||k==='clean'&&!S.trash.length;
- const nv=$('nav');nv.style.gridTemplateColumns=N.length<5?`repeat(${N.length},1fr)`:'';nv.innerHTML=N.map(([k,n,i])=>`<button data-n="${k}" class="${off(k)?'off':''}${k==='yousu'&&w?' hi':''}">${sv(NAVI[i||k])}${k==='yousu'&&w?'成長できる！':n}${k==='clean'&&S.trash.length?`<em>${S.trash.length}</em>`:''}</button>`).join('');on('[data-n]',e=>go(e.dataset.n),nv)}
+ $('coin').innerHTML=coinI()+yen(S.coin);
+ $('st').innerHTML=!S.k?`<div class="r"><h1>${EID[S.egg]?.[1]||''}のたまご</h1></div><div class="mt">${bar('あたため',100*S.warm/RULE.warm,'gr')}</div>`:`<div class="r"><h1>${nm()}</h1><span class="tag">${FORM[S.f].n}</span></div><div class="mt">${S.away?'':bar('おなか',S.hun)+bar('きげん',S.mood)+bar('清けつ',100-S.dirt)}</div>`;
+ drawYs();drawTrash();drawOthers();drawPet();const t=talk();$('say').innerHTML=t;$('say').hidden=!t;$('st').hidden=!S.egg;/* 吹き出しは、いまの絵の頭の上に出す */$('say').style.bottom=S.away?'45%':`calc(9% + ${Math.min($('pet').offsetHeight,$('stage').offsetHeight*.62)+14}px)`;
+ const N=!S.k?S.pets.length>1?[['warm','あたためる','play'],['work','仕事'],['clean','そうじ'],['shop','お店']]:[['warm','たまごをあたためる','play']]:[['work','仕事'],['food','ごはん'],['walk','散歩'],['clean','そうじ'],['bath','おふろ'],['play','遊ぶ'],['shop','お店']],off=k=>S.away?!['work','clean'].includes(k):night()&&['food','walk','bath','play'].includes(k)||k==='clean'&&!S.trash.length;
+ const nv=$('nav');nv.style.gridTemplateColumns=N.length<5?`repeat(${N.length},1fr)`:'';nv.innerHTML=N.map(([k,n,i])=>`<button data-n="${k}" class="${off(k)?'off':''}">${sv(NAVI[i||k])}${n}${k==='clean'&&S.trash.length?`<em>${S.trash.length}</em>`:''}</button>`).join('');on('[data-n]',e=>go(e.dataset.n),nv)}
 let wx=50;function wander(){const e=$('pet');if(!S||!S.k||S.away||night()||A&&Date.now()<A.to||S.hun<30||document.hidden||full()||matchMedia('(prefers-reduced-motion:reduce)').matches){if(S&&(!S.k||night()))e.style.left=$('say').style.left='50%';return}const n=38+RND(25);e.classList.toggle('L',n<wx);wx=n;e.style.left=$('say').style.left=n+'%'}
 const say=(t,ms=6000)=>{line=t;draw();setTimeout(()=>{if(line===t){line='';draw()}},ms)};
 
@@ -125,7 +124,7 @@ const say=(t,ms=6000)=>{line=t;draw();setTimeout(()=>{if(line===t){line='';draw(
 const okFoot=d=>S.k?`<span class="ft">${pic(S.f,d===1?2:night()?6:1)}</span>`:`<span class="ft"><img src="${eggSrc(S.egg,d===1?'-2':'')}" alt=""></span>`;
 const ALL=['m','k','w'];
 function go(k){if(k==='warm')return doWarm();if(S.away&&!['work','clean'].includes(k))return toast('先に、部屋をきれいにしよう');if(night()&&['food','walk','bath','play'].includes(k))return toast('いまは、ねているよ。仕事とそうじはできる');
- ({work:panWork,food:panFood,walk:doWalk,clean:()=>S.trash.length?doClean():toast('部屋はきれいだよ'),bath:doBath,play:doPlay,shop:()=>panShop(),yousu:panYousu})[k]()}
+ ({work:panWork,food:panFood,walk:doWalk,clean:()=>S.trash.length?doClean():toast('部屋はきれいだよ'),bath:doBath,play:doPlay,shop:()=>panShop()})[k]()}
 async function doWarm(){LOG('たまごをあたためる');const n=RULE.warm-S.warm,r=await runQuiz({n,kinds:['m','k'],lv:0,title:'たまごをあたためる',bg:'#7d4a24',foot:okFoot,tip:'1問正解すると、たまごが少しあたたまる',ok:()=>{S.warm++;return' たまごがあたたまった'}});save();draw();
  if(S.warm>=RULE.warm)return hatch();if(r.n)act(1,1800,'sway')}
 function hatch(){if(!S.k){seDone();S.k=1;S.f=1;S.born=now();S.gq=0;rec(1)}save();draw();modal(`<h2>たまごがかえった！</h2><div class="ev">${pic(1,2)}</div><p>名前をつけよう（8文字まで）</p><small>自分や友だちの本名は使わないでね。</small><input id="nm" maxlength="8" aria-label="名前" autocomplete="off"><button class="go" id="m1">決める</button>`);
@@ -171,16 +170,24 @@ function panFood(){const poor=S.coin<40&&!Object.values(S.bag).some(n=>n>0);pan(
 function feed(f){if(S.hun>=90)return toast('おなかがいっぱいだよ');if(S.bag[f.id]>0)S.bag[f.id]--;else{if(S.coin<f.p)return;S.coin-=f.p}S.hun=clamp(S.hun+f.h);const like=f.g===EID[S.egg][2];S.mood=clamp(S.mood+f.m+(like?8:0));S.dirt=clamp(S.dirt+3);if(f.g){S.food[f.g]++;S.lf=f.g}save();closePan();act(3,3000,'');say(like?`${f.n}、大好き！`:f.g?`${f.n}、おいしい！`:'おかゆ、あたたかい…')}
 /* ゲージ。at は目印の位置（％）、on は条件をこえているか */
 const gau=(n,v,t,at,on)=>`<div class="gg${on?' on':''}"><b>${n}</b><i role="img" aria-label="${n} ${t}"><u style="width:${clamp(v)}%"></u>${at?`<s style="left:${at}%"></s>`:''}</i><span>${t}</span></div>`;
-function panYousu(){const g=RULE.grow[S.k],d=Math.floor((now()-S.born)/DAY)+1,rd=ready(),nf=g?nextForm(S.pets[S.i]):0,H=g?{ex:S.ex,care:care(),food:S.food}:S.hist.food?{care:80,...S.hist}:null,
+/* 「ようす」の中身。部屋の画面（drawYs）と「くわしいようす」（panYousu）で使う */
+function ysData(){const g=RULE.grow[S.k],d=Math.floor((now()-S.born)/DAY)+1,rd=ready(),nf=g?nextForm(S.pets[S.i]):0,H=g?{ex:S.ex,care:care(),food:S.food}:S.hist.food?{care:80,...S.hist}:null,
   n=H?sum(Object.values(H.food)):0,sh=k=>n?100*H.food[k]/n:0,lim=S.k===1?RULE.exBaby:RULE.exChild,
   dn=g?Math.min(S.gd,g.d*DAY):0,left=g?g.d*DAY-dn:0,lt=left<=0?'十分':left>=DAY?`あと約${Math.ceil(left/DAY)}日`:`あと約${Math.ceil(left/HOUR)}時間`;
  const ex=H?gau('運動',100*H.ex/lim,H.ex>=lim?'多い':`${Math.round(H.ex)}／${lim}`,0,H.ex>=lim):'',
  el=H&&S.k>1?Object.entries(GRP).map(([k,t])=>gau(t,sh(k),`${H.food[k]}回`,k==='okashi'?RULE.okashi*100:0,k==='okashi'?sh(k)>=RULE.okashi*100:n&&H.food[k]===Math.max(H.food.niku,H.food.yasai))).join('')+ex+gau('世話',H.care,H.care>=RULE.care?'よい':H.care>=50?'ふつう':'足りない',RULE.care,H.care>=RULE.care):ex;
- pan('ようす',`${S.pets.length>1?`<div class="rw sg">${S.pets.map((p,i)=>`<button data-w="${i}" aria-pressed="${i===S.i}" ${p.k?'':'disabled'}>${p.k?esc(p.name):'たまご'}</button>`).join('')}</div>`:''}
+ return{g,d,rd,nf,H,n,el,nx:g?gau('日数',100*dn/(g.d*DAY),lt,0,left<=0)+gau('問題',100*S.gq/g.q,S.gq>=g.q?'十分':`${S.gq}／${g.q}問`,0,S.gq>=g.q):''}}
+let yKey='';
+function drawYs(){const Y=$('ys');Y.hidden=!S.k||!!S.away;if(Y.hidden)return;/* たまごのときと家出中は、出すことがない */
+ const y=ysData(),f=y.g?y.nf:S.f,ng=y.g&&evoNG();
+ const h=`<div class="ya">${zpic(S.egg,f)}<div><small>${y.g?'このまま育つと':'大人になった'}</small><h3>${FORM[f].n}</h3>${y.g?'':`<small>生まれて${y.d}日目</small>`}</div></div><div class="yb">${y.el}</div>${y.g?`<div class="yc"><h3>つぎの成長まで</h3>${y.nx}</div>`:''}<div class="yd">${!y.g?'':y.rd?`<button class="go" id="yev" ${night()?'disabled':''}>${night()?'朝に成長できる':'成長を見守る'}</button>`:`<button class="go" id="yeq" ${ng?'disabled':''}>進化の問題</button>${ng?`<small class="ngt">${messy()?`ごみを${RULE.messy-1}つ以下にすると解ける`:'ごはんをあげると解ける'}</small>`:''}`}<button class="pl" id="ymore">くわしく</button></div>`;
+ if(h===yKey)return;yKey=h;Y.innerHTML=h;if($('yeq'))$('yeq').onclick=doEvo;if($('yev'))$('yev').onclick=evolve;if($('ymore'))$('ymore').onclick=panYousu}
+function panYousu(){const{g,d,rd,nf,H,n,el,nx}=ysData();
+ pan('くわしいようす',`${S.pets.length>1?`<div class="rw sg">${S.pets.map((p,i)=>`<button data-w="${i}" aria-pressed="${i===S.i}" ${p.k?'':'disabled'}>${p.k?esc(p.name):'たまご'}</button>`).join('')}</div>`:''}
  <div class="bx" style="grid-template-columns:auto 1fr;align-items:center;gap:18px"><span style="height:min(150px,28vw);display:block">${pic(S.f,pose())}</span><div style="display:grid;gap:4px"><h2>${nm()}</h2><p>${EID[S.egg][1]}のたまごの「${FORM[S.f].n}」。生まれて${d}日目</p><small>好きな食べ物：${GRP[EID[S.egg][2]]}</small></div></div>
  ${g?`<div class="bx pr"><span class="ph">${pic(nf,1)}</span><div style="display:grid;gap:6px"><small>このまま育つと</small><h2>${FORM[nf].n}</h2><p>${S.k>1&&!n?'まだ、ごはんをあげていない。あげた物で変わるよ。':'条件：'+FORM[nf].c}</p>${rd?`<button class="go" id="ev" ${night()?'disabled':''}>${night()?'朝になったら成長できる':'成長を見守る'}</button>`:''}</div></div>
  <div class="bx"><h3>姿を決めるもの</h3>${el}<small>${S.k===1?'赤ちゃんのときは、運動の量で決まる。ごはんの種類は、子どもになってから数える。':'肉・魚と野菜・くだものは、多いほうで決まる。おかしが目印（全体の45％）をこえると「陽気」。3種類がどれも4分の1以上で、運動が多く、世話が目印をこえると「特別な姿」。'}</small></div>
- <div class="bx"><h3>つぎの成長まで</h3>${gau('日数',100*dn/(g.d*DAY),lt,0,left<=0)}${gau('問題',100*S.gq/g.q,S.gq>=g.q?'十分':`${S.gq}／${g.q}問`,0,S.gq>=g.q)}${rd?'':`<button class="go" id="eq" ${evoNG()?'disabled':''}>進化の問題を解く（${RULE.evoQ}問で${minT(RULE.evoMin)}進む）</button>${evoNG()?`<p class="ngt">${evoNG()}</p>`:''}`}<small>時間は、何もしなくても進む。部屋がごみだらけのときや、おなかが空っぽのときは止まる。</small></div>`
+ <div class="bx"><h3>つぎの成長まで</h3>${nx}${rd?'':`<button class="go" id="eq" ${evoNG()?'disabled':''}>進化の問題を解く（${RULE.evoQ}問で${minT(RULE.evoMin)}進む）</button>${evoNG()?`<p class="ngt">${evoNG()}</p>`:''}`}<small>時間は、何もしなくても進む。部屋がごみだらけのときや、おなかが空っぽのときは止まる。</small></div>`
  :`<div class="bx"><h3>大人になった</h3><p>「${FORM[S.f].n}」になる条件：${FORM[S.f].c}</p>${H?`<small>子どものときの記録</small>${el}`:''}${S.pets.length>=RULE.petMax?`<button class="pl" id="ne">${nm()}を旅に送り出す</button><small>部屋がいっぱいのときだけ、送り出せる。図鑑の記録は残る。</small>`:''}</div>`}
  <div class="bx"><h3>これまで</h3><p>散歩 ${S.walks}回　解いた問題 ${S.tot}問</p></div>`);
  if($('eq'))$('eq').onclick=doEvo;on('[data-w]',e=>{swap(+e.dataset.w);panYousu()},$('pan'));
@@ -209,6 +216,7 @@ function pickEgg(){let sel=EGG[RND(EGG.length)][0];const show=()=>{modal(`<h2>�
 /* ---------- はじめる ---------- */
 $('bz').onclick=panZukan;$('bs').onclick=panSet;
 $('pet').onclick=()=>{if(!S.k)return doWarm();if(night())return toast('ぐっすりねているよ');if(S.hun<30||S.dirt>=60)return act(pose(),1700,'sway');act(2,1700)};
+addEventListener('resize',()=>draw());
 addEventListener('keydown',e=>{if(e.key==='Escape'&&!full()&&!$('pan').hidden)closePan()});
 S=load();if(!S){S=fresh();draw();pickEgg()}else{const n0=S.trash.length,g=now()-S.last,aw=S.away;tick();save();draw();const un=S.pets.findIndex(p=>p.k&&!p.name);if(!S.egg)pickEgg();else if(un>=0){S.i=un;pKey='';hatch()}else if(!S.away&&S.k&&g>3*HOUR&&S.trash.length>n0&&!night())say(`おかえり！ ごみが${S.trash.length-n0}つふえたよ`)}
 setInterval(()=>{if(document.hidden||full()||!$('pan').hidden||!$('modal').hidden)return;tick();save();draw()},30000);setInterval(wander,6500);
