@@ -14,8 +14,8 @@ const RULE={
  evoQ:15,evoMin:60,        // 進化の問題：何問で、成長の時間が何分進むか
  hungry:30,                // おなかがこれより少ないと「おなかがすいた」になり、進化の問題に取り組めない
  warm:5,                   // たまごをかえすのに必要な問題数
- grow:{1:{d:2,q:30},2:{d:7,q:120}}, // 赤ちゃん→子ども、子ども→大人に必要な日数と問題数
- exBaby:12,exChild:50,     // 運動が多いと見なす量
+ grow:{1:{d:3/24,q:15},2:{d:3,q:60}}, // 赤ちゃん→子ども、子ども→大人に必要な日数と問題数
+ exBaby:10,exChild:30,     // 運動が多いと見なす量（散歩1周で10、遊ぶ1回で5）
  okashi:.45,care:75,      // おかしが多いと見なす割合、世話がよいと見なす点
  egg:5000,petMax:8};     // 新しいたまごの値段、いっしょに暮らせる数
 const PAY={m:[8,12,18],k:10,w:15,rate:{i:1,r:.7,c:.5},bonus:30};
@@ -108,7 +108,7 @@ function talk(){const N=night();if(!S.egg)return'';if(!S.k)return S.warm?`あと
  return trend()}
 /* 育ち方のヒント。条件はそのまま見せない */
 function trend(){const l=[],f=S.food,n=f.niku+f.yasai+f.okashi,ex=S.k===1?RULE.exBaby:RULE.exChild;if(S.k===3)return['今日は何をして遊ぶ？','いっしょにいると楽しいね',`${FORM[S.f].n}になれてうれしい`][Math.floor(now()/HOUR)%3];
- if(S.ex>=ex*.6)l.push('最近、足が速くなってきた気がする');else if(S.gd>DAY/2)l.push('部屋でのんびりするのが好き');
+ if(S.ex>=ex*.6)l.push('最近、足が速くなってきた気がする');else if(S.gd>RULE.grow[S.k].d*DAY/2)l.push('部屋でのんびりするのが好き');
  if(n>2){if(f.okashi/n>=.4)l.push('あまいもののことばかり考えちゃう');else if(f.niku>f.yasai)l.push('うでに力がついてきた');else if(f.yasai>f.niku)l.push('体が軽くて、気分がいい')}
  if(!l.length)l.push('今日は何をして遊ぶ？');return l[Math.floor(now()/HOUR)%l.length]}
 function draw(){if(!S)return;if(S.away&&!S.k){S.i=Math.max(0,S.pets.findIndex(p=>p.k));pKey=''}const h=Math.floor(hourOf(now())*12)/12,d=messy()||S.away,rk=h+'-'+d+Object.values(S.rm);if(rk!==rKey){rKey=rk;$('room').innerHTML=roomArt(h,d,S.rm)}$('shade').style.background=night()?'#0d1c3a66':'';
@@ -176,7 +176,7 @@ function ysData(){const g=RULE.grow[S.k],d=Math.floor((now()-S.born)/DAY)+1,rd=r
   dn=g?Math.min(S.gd,g.d*DAY):0,left=g?g.d*DAY-dn:0,lt=left<=0?'十分':left>=DAY?`あと約${Math.ceil(left/DAY)}日`:`あと約${Math.ceil(left/HOUR)}時間`;
  const ex=H?gau('運動',100*H.ex/lim,H.ex>=lim?'多い':`${Math.round(H.ex)}／${lim}`,0,H.ex>=lim):'',
  el=H&&S.k>1?Object.entries(GRP).map(([k,t])=>gau(t,sh(k),`${H.food[k]}回`,k==='okashi'?RULE.okashi*100:0,k==='okashi'?sh(k)>=RULE.okashi*100:n&&H.food[k]===Math.max(H.food.niku,H.food.yasai))).join('')+ex+gau('世話',H.care,H.care>=RULE.care?'よい':H.care>=50?'ふつう':'足りない',RULE.care,H.care>=RULE.care):ex;
- return{g,d,rd,nf,H,n,el,nx:g?gau('日数',100*dn/(g.d*DAY),lt,0,left<=0)+gau('問題',100*S.gq/g.q,S.gq>=g.q?'十分':`${S.gq}／${g.q}問`,0,S.gq>=g.q):''}}
+ return{g,d,rd,nf,H,n,el,nx:g?gau('時間',100*dn/(g.d*DAY),lt,0,left<=0)+gau('問題',100*S.gq/g.q,S.gq>=g.q?'十分':`${S.gq}／${g.q}問`,0,S.gq>=g.q):''}}
 let yKey='';
 function drawYs(){const Y=$('ys');Y.hidden=!S.k||!!S.away;if(Y.hidden)return;/* たまごのときと家出中は、出すことがない */
  const y=ysData(),f=y.g?y.nf:S.f,ng=y.g&&evoNG();
